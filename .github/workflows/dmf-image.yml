@@ -105,10 +105,19 @@ jobs:
       # one fails the step; the glob still picks up any added later. Trivy
       # reads some fragments from the image itself, so each component is
       # kept once, by bom-ref.
+      #
+      # Trivy reads only name and version of the crates in the Rust
+      # binaries. Their licenses come from cargo-licenses.json, written from
+      # cargo metadata in the build, and are set on every component Trivy
+      # found with that purl: one SPDX ID as license.id, anything else as
+      # an expression. Nothing else changes, so the gate sees the same
+      # packages.
       - name: Generate SBOM and vulnerability report
         run: |
           set -o pipefail
           trivy image --quiet --format cyclonedx --output sbom.trivy.json mixer:smoke
+          docker run --rm --entrypoint cat mixer:smoke \
+            /opt/mxl-audio-mixer/share/sbom/cargo-licenses.json > cargo-licenses.json
           { cat sbom.trivy.json
             docker run --rm --entrypoint sh mixer:smoke -c '
               test -f /opt/libfabric/share/sbom/libfabric-stack.cdx.json &&
@@ -116,7 +125,10 @@ jobs:
               test -f /opt/mxl-audio-mixer/share/sbom/mixer.cdx.json &&
               test -f /opt/mxl-audio-mixer/share/sbom/web.cdx.json &&
               cat /opt/*/share/sbom/*.cdx.json'
-          } | jq -s '.[0].components = ([.[].components[]] | unique_by(.["bom-ref"])) | .[0]' > sbom.cdx.json
+          } | jq -s '.[0].components = ([.[].components[]] | unique_by(.["bom-ref"])) | .[0]' \
+            | jq --slurpfile cargo cargo-licenses.json '.components |= map($cargo[0][.purl // "" | sub("[?#].*"; "")] as $l
+                | if $l and .licenses == null then .licenses = [if $l | test(" ") then {expression: $l} else {license: {id: $l}} end] else . end)' \
+            > sbom.cdx.json
           trivy sbom --quiet --format spdx-json --output sbom.spdx.json sbom.cdx.json
           trivy sbom --quiet --format json --output report.json sbom.cdx.json
           # What the gate sees, and what .trivyignore.yaml accepts.

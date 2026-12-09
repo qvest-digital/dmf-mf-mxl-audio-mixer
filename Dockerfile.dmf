@@ -83,6 +83,11 @@ RUN cargo auditable build --release --locked --bins \
            version: $ort, purl: "pkg:github/microsoft/onnxruntime@v\($ort)"}, \
           {type: "library", "bom-ref": "pkg:github/xiph/opus@v\($opus)", name: "libopus", \
            version: $opus, purl: "pkg:github/xiph/opus@v\($opus)"}]}' > /sbom/mixer.cdx.json
+# The crate list carries no licenses: the license field of every crate in
+# Cargo.lock, keyed by purl. Cargo's legacy "/" separator means OR in SPDX.
+RUN cargo metadata --format-version 1 --locked \
+    | jq '[.packages[] | {"pkg:cargo/\(.name)@\(.version)": (.license // empty | gsub("/"; " OR "))}] | add' \
+    > /sbom/cargo-licenses.json
 
 FROM ghcr.io/qvest-digital/go-mxl-runtime:${GO_MXL_TAG} AS runtime
 ARG GO_MXL_TAG
