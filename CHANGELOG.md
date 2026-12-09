@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0-rc.3](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.2...dmf-v1.0.0-rc.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* **image:** run on go-mxl 1.1.0-rc.20 ([#12](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/12)) ([28fe585](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/28fe58567f30e73c205eaeee7587a1e3390c3c98))
+
+
+### Continuous Integration
+
+* **image:** read the whole log in the smoke test's capability check ([#9](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/9)) ([7980b92](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/7980b9258ff9befbf76123284686c4a3d211f0fd))
+* release with the DMF Access app token ([#11](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/11)) ([31b95ac](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/31b95acd0e0671ca174cb23f573a0d8b090f039b))
+
 ## [1.0.0-rc.2](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.1...dmf-v1.0.0-rc.2) (2026-11-23)
 
 
