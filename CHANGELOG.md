@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.4](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.3...dmf-v1.0.0-rc.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* **image:** run on go-mxl 1.1.0-rc.21 ([#16](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/16)) ([d428212](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/d428212020ecce41ce672f1d1b7194bf92d8b383))
+
+
+### Build System
+
+* **deps:** bump vite to 6.4.6 and rustls to 0.23.46 in the m0 spike ([#14](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/14)) ([e785911](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/e785911cd37789cb746af5ae8aac1e76d97d10fd))
+
 ## [1.0.0-rc.3](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.2...dmf-v1.0.0-rc.3) (2026-12-09)
 
 
