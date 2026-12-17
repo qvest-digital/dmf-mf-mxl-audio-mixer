@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc.5](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.4...dmf-v1.0.0-rc.5) (2026-12-17)
+
+
+### Bug Fixes
+
+* **image:** ship licence texts of the crates and npm packages ([#17](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/issues/17)) ([bc44a91](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/commit/bc44a91b1bf441017706d5b88dab2dac6bf8ef30))
+
 ## [1.0.0-rc.4](https://github.com/qvest-digital/dmf-mf-mxl-audio-mixer/compare/dmf-v1.0.0-rc.3...dmf-v1.0.0-rc.4) (2026-12-15)
 
 
