@@ -8,4 +8,38 @@
 #
 # Format: https://trivy.dev/latest/docs/configuration/filtering/#trivyignoreyaml
 
-vulnerabilities: []
+vulnerabilities:
+  - id: CVE-2026-97044
+    purls:
+      - pkg:golang/golang.org/x/net@v0.62.0
+      - pkg:golang/stdlib@v1.27.4
+    statement: &mediamtx >-
+      In the MediaMTX release binary. No MediaMTX release (v1.22.1 is the
+      latest) is built with Go 1.27.5 and golang.org/x/net 0.64.0 yet.
+    expired_at: 2026-12-20
+  - id: CVE-2026-97047
+    purls:
+      - pkg:golang/golang.org/x/net@v0.62.0
+      - pkg:golang/stdlib@v1.27.4
+    statement: *mediamtx
+    expired_at: 2026-12-20
+  - id: CVE-2026-97048
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: *mediamtx
+    expired_at: 2026-12-20
+  - id: CVE-2026-97049
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: *mediamtx
+    expired_at: 2026-12-20
+  - id: CVE-2026-97050
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: *mediamtx
+    expired_at: 2026-12-20
+  - id: CVE-2026-97053
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: *mediamtx
+    expired_at: 2026-12-20
