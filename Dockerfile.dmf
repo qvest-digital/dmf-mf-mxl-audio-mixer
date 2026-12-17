@@ -7,7 +7,7 @@
 # it on an upstream merge.
 
 # GO_MXL_TAG is the libmxl the rest of the domain runs, not a free choice.
-ARG GO_MXL_TAG=1.1.0-rc.21
+ARG GO_MXL_TAG=1.1.0-rc.22
 
 # MediaMTX (MIT) for the built-in preview server, the release tarball by checksum.
 FROM ubuntu:24.04 AS mediamtx
@@ -27,12 +27,14 @@ FROM node:22-bookworm-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
+COPY docker/npm-licenses.cjs ./
 COPY web/index.html web/vite.config.js ./
 COPY web/src ./src
 # The console's npm dependencies end up inside the mixer binary, where no
 # scanner finds them: their CycloneDX fragment, from the lockfile, without
-# the build-only ones.
+# the build-only ones. Their licence texts go into /licenses.
 RUN npm run build \
+    && node npm-licenses.cjs \
     && node -e ' \
         const lock = require("./package-lock.json"); \
         const components = Object.entries(lock.packages) \
@@ -57,8 +59,14 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-to
 # cargo-auditable embeds each binary's crate list, so the image SBOM lists
 # the crates the mixer is built from.
 RUN cargo install --locked cargo-auditable --version 0.7.7
+# cargo-bundle-licenses reads the licence texts of every crate in Cargo.lock
+# from the sources cargo fetched. THIRDPARTY.yml holds the texts of crates that
+# ship none; after a Cargo.lock change, regenerate it with
+# `cargo bundle-licenses --format yaml --output THIRDPARTY.yml --previous
+# THIRDPARTY.yml` and fill in any "NOT FOUND" by hand.
+RUN cargo install --locked cargo-bundle-licenses --version 5.0.0
 WORKDIR /src
-COPY Cargo.toml Cargo.lock rust-toolchain.toml build.rs ./
+COPY Cargo.toml Cargo.lock rust-toolchain.toml build.rs THIRDPARTY.yml ./
 COPY src ./src
 COPY assets ./assets
 COPY --from=web /web/dist/index.html ./web/dist/index.html
@@ -70,6 +78,10 @@ RUN cargo auditable build --release --locked --bins \
         target/release/mxl-mixer-probe /usr/local/bin/ \
     && install -D -m 0644 "$(ls -d /opt/cargo/registry/src/*/opusic-sys-*/opus | head -1)/COPYING" \
         /usr/local/share/doc/libopus/COPYING \
+    && mkdir -p /licenses \
+    && cargo bundle-licenses --format yaml --output /licenses/crates.yaml \
+        --previous THIRDPARTY.yml --check-previous \
+    && ! grep -q 'NOT FOUND' /licenses/crates.yaml \
     && target=$(rustc -vV | sed -n 's/^host: //p') \
     && ort=$(awk -F'\t' -v t="$target" '$1 == t && $2 == "none" { print $3 }' \
         /opt/cargo/registry/src/*/ort-sys-*/build/download/dist.tsv) \
@@ -96,6 +108,10 @@ COPY --from=mediamtx /opt/mediamtx/mediamtx /usr/local/bin/mediamtx
 COPY --from=mediamtx /opt/mediamtx/LICENSE /usr/share/doc/mediamtx/LICENSE
 COPY --from=web /sbom/ /opt/mxl-audio-mixer/share/sbom/
 COPY --from=build /sbom/ /opt/mxl-audio-mixer/share/sbom/
+# Licence texts of the Rust crates linked into the mixer and of the console's
+# npm packages embedded in it.
+COPY --from=build /licenses/crates.yaml /usr/share/licenses/mxl-audio-mixer/crates.yaml
+COPY --from=web /licenses/npm-licenses.txt /usr/share/licenses/mxl-audio-mixer/npm-licenses.txt
 # libopus (BSD-3-Clause) and ONNX Runtime (MIT, with its third-party notices)
 # are linked statically into the mixer; the Silero VAD model (MIT) and
 # Com-IS-Assist's control core (MIT) are in it.
